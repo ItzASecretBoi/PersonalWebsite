@@ -22,8 +22,19 @@ export const friendsData: FriendItem[] = [
 		imgurl: "https://yt3.googleusercontent.com/ytc/AIdro_mEQDAlit6RCNqtyJTAiE7qTucHKxKyErcIvxBzOJPnto8=s160-c-k-c0x00ffffff-no-rj",
 		desc: "A talented animator I met on reddit of all things!",
 		siteurl: "https://www.youtube.com/@MsidTheTired",
-		tags: ["Friend", "Animation"],
+		tags: ["Animation", "Art"],
 	},
+
+	{
+		id: 2,
+		title: "NoggEggs",
+		imgurl: "https://cdn.bsky.app/img/avatar/plain/did:plc:pc344kezbm2wvqgg2ehjkg5s/bafkreidsu35gy2tkecyy6nnn4cbrmtiqqew2gayh6j3j7pnwsg2njsttfm",
+		desc: "A game developer/artist I met at college, very cool dude check em out!",
+		siteurl: "https://bsky.app/profile/noggeggs.bsky.social",
+		tags: ["Animation", "Art", "GameDev", "Programmer"],
+	},
+
+	
 
 ];
 
