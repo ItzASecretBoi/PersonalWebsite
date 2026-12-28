@@ -4,7 +4,7 @@ import I18nKey from "@i18n/i18nKey";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { resolveI18nText } from "@utils/i18n-utils";
 import { friendsConfig } from "@/config/friendsConfig";
-import { getFriendsList } from "../data/friends";
+import { getFriendsListWithLiveAvatars } from "../data/friends";
 
 if (!friendsConfig.enable) {
 	return Astro.redirect("/404/");
@@ -15,8 +15,11 @@ const pageDescription = resolveI18nText(
 	friendsConfig.description,
 	I18nKey.friendsBanner,
 );
+
+// Fetched at build time so Bluesky avatars stay up to date (see data/friends.ts).
+const friends = await getFriendsListWithLiveAvatars();
 ---
 
 <MainGridLayout title={pageTitle} description={pageDescription} page="friends">
-    <FriendSection friends={getFriendsList()} title={pageTitle} subtitle={pageDescription} client:visible></FriendSection>
+    <FriendSection friends={friends} title={pageTitle} subtitle={pageDescription} client:visible></FriendSection>
 </MainGridLayout>

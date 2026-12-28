@@ -12,6 +12,11 @@ export interface FriendItem {
 	desc: string;
 	siteurl: string;
 	tags: string[];
+	/**
+	 * Optional Bluesky handle (e.g. "name.bsky.social"). When set, the avatar is
+	 * looked up at build time so it stays current; `imgurl` is the fallback.
+	 */
+	bluesky?: string;
 }
 
 // 友情链接数据
@@ -32,6 +37,7 @@ export const friendsData: FriendItem[] = [
 		desc: "A game developer/artist I met at college, very cool dude check em out!",
 		siteurl: "https://bsky.app/profile/noggeggs.bsky.social",
 		tags: ["Animation", "Art", "GameDev", "Programmer"],
+		bluesky: "noggeggs.bsky.social",
 	},
 
 	
@@ -41,6 +47,45 @@ export const friendsData: FriendItem[] = [
 // 获取所有友情链接数据（稳定顺序，测试可复现）
 export function getFriendsList(): FriendItem[] {
 	return friendsData;
+}
+
+// Bluesky's public AppView: profile lookups need no account or API key.
+const BLUESKY_PROFILE_API =
+	"https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile";
+
+// Look up a Bluesky user's current avatar URL. Returns null on any failure
+// (network down, handle renamed, no avatar) so the caller can fall back.
+async function fetchBlueskyAvatar(handle: string): Promise<string | null> {
+	try {
+		const res = await fetch(
+			`${BLUESKY_PROFILE_API}?actor=${encodeURIComponent(handle)}`,
+			{ signal: AbortSignal.timeout(5000) },
+		);
+		if (!res.ok) return null;
+		const profile = (await res.json()) as { avatar?: string };
+		return profile.avatar ?? null;
+	} catch {
+		return null;
+	}
+}
+
+// Like getFriendsList, but swaps in live avatars for friends with a `bluesky`
+// handle. Runs once per build (in friends.astro's frontmatter), so a new
+// profile picture shows up on the next deploy.
+export async function getFriendsListWithLiveAvatars(): Promise<FriendItem[]> {
+	return Promise.all(
+		friendsData.map(async (friend) => {
+			if (!friend.bluesky) return friend;
+			const avatar = await fetchBlueskyAvatar(friend.bluesky);
+			if (!avatar) {
+				console.warn(
+					`[friends] Couldn't fetch Bluesky avatar for ${friend.bluesky}; using imgurl.`,
+				);
+				return friend;
+			}
+			return { ...friend, imgurl: avatar };
+		}),
+	);
 }
 
 // 获取随机排序的友情链接数据（避免固定排序，按需使用）
